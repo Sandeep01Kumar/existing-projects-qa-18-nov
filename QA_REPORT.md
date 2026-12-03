@@ -18,9 +18,9 @@ Scope: commit `8bb4eb6` on Node `v22.23.5` (`node --version`); the server was ru
 | Status line | `HTTP/1.1 200 OK` |
 | `Content-Type` | `text/plain` |
 | `Content-Length` | `14` |
-| Body | `Hello, World!` followed by a single LF — 14 bytes (`od -c`: `H e l l o ,   W o r l d ! \n`) |
+| Body | `Hello, World!` followed by a single LF — 14 bytes |
 
-- `GET /does-not-exist` returned the same `HTTP/1.1 200 OK`, `text/plain`, `Content-Length: 14` and an identical 14-byte body, on all four fields, so the response does not depend on the path.
+- `GET /does-not-exist` returned the same `HTTP/1.1 200 OK`, `text/plain`, `Content-Length: 14` and an identical 14-byte body, so the response does not depend on the path.
 - Confirmed as asked: the status is `200` and the greeting is present. The delivered bytes differ from the prompt's "Hello World" only in punctuation and formatting — a comma after `Hello`, an exclamation mark after `World` and a trailing newline; the capital `W` matches the prompt.
 
 ## Untested error paths
