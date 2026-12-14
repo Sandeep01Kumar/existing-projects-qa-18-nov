@@ -5,14 +5,14 @@ Scope: commit `8bb4eb6` on Node `v22.24.0` (`node --version`); the server was ru
 ## Missing test coverage
 
 - `package.json` declares one script only, the npm-init placeholder `echo "Error: no test specified" && exit 1` [package.json:7]; the checkout contains no test file, test directory, runner configuration, assertion-library import or coverage tool.
-- `package-lock.json` holds only the root `""` entry and `npm ls --all` reports an empty tree, so no runner, assertion library or coverage tool could exist here without a dependency install this work does not perform.
+- `package-lock.json` holds only the root `""` entry and `npm ls --all` reports an empty tree, so no third-party runner, assertion library or coverage tool is resolved here; the runtime's built-in `node:test`, `node:assert` and `--experimental-test-coverage` need no install.
 - `npm test` prints `Error: no test specified` and exits `1`, so the one wired-up command fails on every invocation and cannot distinguish a regression from the placeholder.
 - `node --test` discovers zero tests (`1..0`, `# pass 0`, `# fail 0`) and exits `0`, so a green runner result is indistinguishable from an absent suite.
 - Coverage is unmeasured, because nothing was instrumented over `server.js`: no figure can be stated and no current behaviour is protected against regression.
 
 ## Response confirmation
 
-The startup line `Server running at http://127.0.0.1:3000/` was awaited as the readiness signal before any request [server.js:12-14], and the handler's three lines set the whole response contract [server.js:7-9]. The entry-point script is used rather than an npm script because `package.json` declares no `start` script and its `main` names `index.js`, which does not exist [package.json:5-8].
+The startup line `Server running at http://127.0.0.1:3000/` was awaited as the readiness signal before any request [server.js:12-14], and the handler's three lines set the whole response contract [server.js:7-9].
 
 `curl.exe -si http://127.0.0.1:3000/` returned:
 
