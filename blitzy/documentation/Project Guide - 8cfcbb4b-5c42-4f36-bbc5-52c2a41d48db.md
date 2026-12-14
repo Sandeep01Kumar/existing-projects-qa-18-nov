@@ -2,55 +2,60 @@
 
 ## 1.1 Project Overview
 
-`hello_world` is a 14-line Node.js HTTP server that answers every request on `127.0.0.1:3000` with a fixed greeting. This delivery is the record of what that service actually does: a one-page QA report on its test surface, the exact bytes a live request returns, and the failure paths nobody has exercised — written for the engineer who must trust the server without reading its source. No application code changed: the work adds one document, `QA_REPORT.md`, beside six untouched files.
+`hello_world` is a loopback HTTP service shipped as two implementations: a 14-line Node.js server (`server.js`) and a 24-line Python 3 Flask port (`app.py`) reproducing four of its behaviours exactly — the 14-byte body, the 200 status, port 3000 and a single-line startup message — on any path and any of the nine standard methods. `QA_REPORT.md` records the Node server's test surface, its wire response and its failure paths.
 
 ## 1.2 Completion Status
 
-89% of the scoped work is complete: 12.5 of 14.0 hours. The deliverable is the only path the work adds, and every value it states was reproduced against the running process on Node `v22.24.0`. The 1.5 remaining hours are the three items in 1.4 and 2.2.
+88% of the scoped work is complete: 18.5 of 21.0 hours. The 2.5 remaining hours are the five items in 1.4 and 2.2.
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': {'pie1': '#5B39F3', 'pie2': '#FFFFFF', 'pieStrokeColor': '#B23AF2', 'pieOuterStrokeColor': '#B23AF2'}}}%%
-pie title Project Completion — 89% Complete
-    "Completed Work (12.5h)" : 12.5
-    "Remaining Work (1.5h)" : 1.5
+pie title Project Completion — 88% Complete
+    "Completed Work (18.5h)" : 18.5
+    "Remaining Work (2.5h)" : 2.5
 ```
 
 | Metric | Hours |
 |---|---|
-| Total Hours | 14.0 |
-| Completed Hours (Baseline: Human with agentic-assist) | 12.5 |
-| Remaining Hours | 1.5 |
-| Completion | 89% |
+| Total Hours | 21.0 |
+| Completed Hours (Baseline: Human with agentic-assist) | 18.5 |
+| Remaining Hours | 2.5 |
+| Completion | 88% |
 
 ## 1.3 Key Accomplishments
 
-- The test surface is recorded as it behaves: one placeholder script that always exits `1`, a runner that discovers nothing, an empty dependency tree, coverage unmeasured (`QA_REPORT.md:5-11`).
-- The live response is captured to the byte — `HTTP/1.1 200 OK`, `text/plain`, `Content-Length: 14`, body `Hello, World!\n` — and reproduced on a second path (`QA_REPORT.md:13-27`).
-- Both exercisable failure modes are recorded with the exit code and the reply each produced; five further paths are named untested with the reason (`QA_REPORT.md:29-39`).
-- The six files the document describes are byte-identical to commit `8bb4eb6`; the document is the only path the work adds.
-- The one-page cap holds: 39 lines, 14 one-line bullets, three areas, no severity model, no finding identifiers, no remediation register, no coverage percentage.
+- Node contract recorded and reproduced: `200`, `text/plain`, `Content-Length: 14`, the 14-byte greeting, identical on a root and a non-root path (`QA_REPORT.md:13-26`).
+- The port returns those same bytes at status 200 on root, nested, static-shaped and newline-bearing paths (`app.py:16-19`).
+- All nine verbs are registered on both route rules and answered; HEAD sends headers only (`app.py:13-17`).
+- Both failure surfaces documented: `EADDRINUSE` exit `1`, a bare `400` for a malformed head, five untested paths named (`QA_REPORT.md:29-39`).
+- Test surface stated as delivered: an always-failing placeholder, a runner finding nothing, an empty dependency tree, unmeasured coverage (`QA_REPORT.md:5-11`).
+- The seven pre-existing paths are byte-identical to `8bb4eb6`; `app.py` is the only addition.
+- Nothing installed or configured; both programs bind the literal `127.0.0.1:3000`.
+- `app.py` is one 24-line file with no comment, handler, 404 path or hardening.
 
 ## 1.4 Critical Unresolved Issues
 
-Three items remain open — 3 of the 17 scoped work items, which are 16 requirements and one record the repository lacks. None blocks handing over the document; each needs a small edit or a decision.
+Five items remain open — 5 of the 35 scoped items: 33 requirements plus two path-to-production records. None blocks the delivered behaviour.
 
 | Issue | Impact | Owner | ETA |
 |---|---|---|---|
-| The coverage area establishes the empty dependency tree but never states that the manifest declares no `engines` field, nor that the two `test*` files are zero-byte ignore lists (`QA_REPORT.md:7-8`) | A reader must open `package.json` for the declared shape; nothing stated is false | Document owner | 0.5h |
-| The `npm create` instruction was never executed and nothing in the repository records why | A later reader could reinstate it and rewrite `package.json` and `package-lock.json`, breaking the byte-identical tree | Repository owner | 0.5h |
-| Two of the five untested error rows — `EACCES` on a port above 1024, and client disconnect against a handler that answers synchronously — describe paths this process can barely reach (`QA_REPORT.md:36-37`) | The untested list reads as a fuller failure surface than the code supports | Document owner | 0.5h |
+| The coverage area states the empty dependency tree but never that the manifest declares no `engines` field and that the two `test*` files are zero-byte ignore lists (`QA_REPORT.md:7-8`) | A reader must open `package.json` for the declared shape; nothing stated is false | Document owner | 0.5h |
+| Two of the five untested error rows — `EACCES` on a port above 1024 and a mid-request client disconnect — describe paths this process can barely reach (`QA_REPORT.md:36-37`) | The untested list reads as a fuller failure surface than the code supports | Document owner | 0.5h |
+| `CONNECT` is registered and answered in path form, but an authority-form request was never constructed | One of the nine verbs is proven by registration rather than by traffic | QA | 0.5h |
+| The Python path declares no dependency manifest, so a fresh host cannot reproduce it without knowing Flask 3.1.3 and Werkzeug 3.1.9 | The port is not reproducible outside this machine | Repository owner | 0.5h |
+| Nothing in the repository records why the `npm create` rule was declined | A later reader could reinstate it and rewrite both manifests, breaking the byte-identical tree | Repository owner | 0.5h |
 
 ## 1.5 Access Issues
 
-No access issues identified. The service binds loopback only, resolves no packages, reads no environment variable and needs no credential or external service; every check ran against the local process.
+No access issues identified: both listeners are loopback-only, nothing resolves from a registry, no credential participates, and every check ran locally.
 
 ## 1.6 Recommended Next Steps
 
-1. [High] Treat the four recorded wire values and the two exercised outcomes as the contract for `server.js` until a suite pins them.
-2. [Medium] Add the clause naming the absent `engines` declaration and the two zero-byte ignore lists — 0.5h.
-3. [Medium] Record the scaffolding disposition inside the repository so the manifest and lockfile are not rewritten later — 0.5h.
-4. [Low] Reword the two doubtful-reachability error rows — 0.5h.
-5. [Low] Re-run the two requests and the two error checks whenever `server.js` changes.
+1. [High] Treat the recorded wire values, the any-path behaviour and the two exercised failure paths as the contract for both programs until a suite pins them.
+2. [Medium] Declare the Python path's dependencies, pinning Flask 3.1.3 and Werkzeug 3.1.9 — 0.5h.
+3. [Medium] Record in the repository why the `npm create` rule was declined — 0.5h.
+4. [Medium] Complete the coverage area's manifest facts — 0.5h.
+5. [Low] Exercise a CONNECT authority-form request and reword the two doubtful error rows — 1.0h.
 
 # 2. Project Hours Breakdown
 
@@ -58,63 +63,72 @@ No access issues identified. The service binds loopback only, resolves no packag
 
 | Component | Hours | Description |
 |---|---|---|
-| Coverage area — test-surface assessment | 2.5 | Manifest and lockfile read, filename and keyword sweep for test markers, both runner commands run, the empty dependency tree captured, and the five-bullet area written with the unmeasured-coverage statement (`QA_REPORT.md:5-11`). The 0.5h balance is carried in 2.2. |
-| Response confirmation and wording reconciliation | 3.5 | One readiness-gated live run; two requests captured for status line, `Content-Type`, `Content-Length` and exact body bytes; byte-identity compared across paths; the three citations, the entry-point reason and the differences sentence written (`QA_REPORT.md:13-27`). |
+| Coverage area — test-surface assessment | 2.5 | Manifest and lockfile read, filename and keyword sweeps for test markers, both runner commands executed, the empty dependency tree captured, and the five-bullet area written with the unmeasured-coverage statement (`QA_REPORT.md:5-11`). The 0.5h balance is carried in 2.2. |
+| Response confirmation and wording reconciliation | 3.5 | One readiness-gated live run of the Node server; two requests captured for status line, `Content-Type`, `Content-Length` and exact body bytes; byte identity compared across paths; the readiness citation, entry-point reason and differences sentence written (`QA_REPORT.md:13-27`). |
 | Error-path area and its two exercised checks | 2.5 | Enumeration of every reachable failure from `server.js:1-14`, the bound-port and malformed-head checks with verbatim stderr and the 47-byte reply, and the seven-row inventory with five untested paths (`QA_REPORT.md:29-39`). The 0.5h balance is carried in 2.2. |
-| Report shape, caps and apparatus discipline | 2.0 | One-page budget held across 39 lines and 3533 bytes; three areas in the prompt's order; 14 one-line bullets, one value table, each of six cited commands once; no severity values, finding identifiers, remediation register, appendix or coverage percentage. |
-| Tree preservation, single runtime, check budget, evidence location and teardown | 1.5 | Six delivered files byte-identical to `8bb4eb6`, one runtime recorded once, exactly two requests and two error checks, captures kept outside the checkout, readiness taken from the startup line, port 3000 released after the run. |
-| User-rule disposition | 0.5 | Both rules read to the end and the `npm create` clause settled against the no-modification requirement without executing it. |
-| **Total** | **12.5** | |
+| Report shape, caps and apparatus discipline | 2.0 | One-page budget held at 39 lines and a 3533-byte blob; three areas in the required order; 14 one-line bullets, one value table, each cited command once; no severity values, finding identifiers, remediation register, appendix or coverage percentage. |
+| Tree preservation, single runtime, check budget, evidence location and teardown | 1.5 | Seven delivered files byte-identical to `8bb4eb6`; one runtime recorded once; exactly the permitted requests and error checks; captures kept outside the checkout; readiness taken from the startup line; port 3000 released after each run. |
+| User-rule disposition | 0.5 | Both rules read in full and the `npm create` clause settled against the no-modification requirement without executing any scaffolding command. |
+| Flask port implementation in a single new file | 2.0 | `app.py` created with two route registrations sharing one compact nine-method list, a custom `path` converter whose character class lets a decoded newline reach the view, a view returning the fixed literal, and the startup print before `app.run` (`app.py:1-24`); no comment, handler or configuration. |
+| Four-behaviour verification against the framework's documented behaviour | 1.0 | The documented status, body encoding and `Content-Length` of a returned string, `app.run`'s host and port, and the framework's own startup output were consulted, then each of the four values was measured live rather than assumed. |
+| Live runtime proof of the port | 2.0 | Startup-line count, loopback listener, root, nested, static-shaped and three newline-bearing paths, eight sendable verbs plus HEAD and path-form CONNECT, and teardown releasing port 3000 — every response `200` with the same 14 bytes. |
+| Identity, single-runtime and scope discipline across the port | 1.0 | All seven pre-existing paths verified blob-identical to the pre-port base; nothing installed; no manifest, lockfile, test or document added; the textual difference between `server.js` and the quoted one-liner reported rather than re-sourced. |
+| **Total** | **18.5** | |
 
 ## 2.2 Remaining Work Detail
 
 | Category | Hours | Priority |
 |---|---|---|
 | State the manifest's absent `engines` declaration and the zero-byte ignore-list evidence in the coverage area (`QA_REPORT.md:7-8`) — coverage-area balance | 0.5 | Medium |
-| Record the `npm create` disposition inside the repository so the scaffolding command is not reinstated — path to production | 0.5 | Medium |
+| Record inside the repository why the `npm create` rule was not executed, so the scaffolding command is not reinstated — path to production | 0.5 | Medium |
+| Declare the Python path's dependencies in one manifest pinning Flask 3.1.3 and Werkzeug 3.1.9 — path to production | 0.5 | Medium |
+| Exercise a CONNECT authority-form request against the running port — method-surface balance | 0.5 | Low |
 | Reconcile the two doubtful-reachability error rows (`QA_REPORT.md:36-37`) — error-path-area balance | 0.5 | Low |
-| **Total** | **1.5** | |
+| **Total** | **2.5** | |
 
-Completed 12.5h plus remaining 1.5h gives the 14.0h total in 1.2 and the 89% completion figure. No hours are counted for the operator-level improvements in Section 6 — an automated suite, a configurable bind address, client-error logging, a signal handler, a corrected manifest entry point and a CI gate — because each lies outside the scope this delivery was agreed against, which forbids adding tests or dependencies and forbids any change to `server.js` or `package.json`.
+Completed 18.5h plus remaining 2.5h gives the 21.0h total in 1.2 and the 88% completion figure. No hours are counted for the operator-level improvements in Section 6 — an automated suite for either language, a production WSGI server, TLS and authentication, dependency pinning beyond the one manifest, and a CI gate — because each lies outside the scope this work was agreed against, which forbids adding tests, dependencies or configuration.
 
 # 3. Test Results
 
-The project ships no test suite, so the results below are the runners the manifest and runtime provide, the one static gate the tree supports, and the acceptance checks run against the live process on Node `v22.24.0`. Every row was executed in this checkout and the totals are what those runs produced.
+Neither program ships an automated test. The results below are the runners the manifests and runtimes provide, the static gates the tree supports, and the live HTTP checks run against both processes. Every row was executed in this checkout and the totals are what those runs produced.
 
 | Area / Category | Framework | Tests | Passed | Failed | Coverage | What This Proves |
 |---|---|---|---|---|---|---|
-| Declared suite — `npm test` | npm 10.9.9, npm-init placeholder | 0 tests (1 command) | 0 | 1 command, by design | Unmeasured — no coverage tool is configured | The manifest's only wired command cannot assert behaviour, so its red result says nothing about `server.js` |
-| Runtime runner — `node --test` | `node:test` / TAP, Node `v22.24.0` | 0 discovered | 0 | 0 | Unmeasured — nothing is instrumented | A green runner that exits `0` with `1..0` is the same signal as an absent suite |
-| Static parse gate — `node --check server.js` | Node's own parser | 1 file | 1 | 0 | Not applicable | `server.js` parses clean; this is the only static gate the project has |
-| Manifest and dependency tree — `npm ls --all`, `npm run` | npm 10.9.9 | 2 commands | 2 | 0 | Not applicable | Zero packages resolve and one placeholder script is declared, so nothing is installed before the server runs |
-| HTTP response contract — two paths | `curl` 8.21.0 against the live process | 2 requests | 2 | 0 | Unmeasured — nothing is instrumented | Every path answers `200` / `text/plain` / `Content-Length: 14` / `Hello, World!\n`, byte-identical for a root and a non-root path |
-| Error-path checks — bound port, malformed head | Node 22 runtime plus a raw TCP socket | 2 checks | 2 | 0 | Unmeasured — nothing is instrumented | A bound port fails a second instance with exit `1` while the first keeps serving; a malformed head draws the parser's `400` with `Connection: close` and no body |
-| Lifecycle and teardown | OS listener probe plus a Node socket | 1 cycle | 1 | 0 | Unmeasured — nothing is instrumented | The readiness line prints only after the socket binds, and teardown releases port 3000 for the next run |
-| Document against the running process | Recorded value and citation comparison | 12 assertions (6 values, 6 citations) | 12 | 0 | Not applicable | Every value the document states — runtime, both paths' four fields, the exit code, the `400` reply, both runner results — matches the process, and every bracketed citation points at the lines it names |
+| Declared Node suite — `npm test` | npm 10.9.9, npm-init placeholder | 1 command | 0 | 1 by design | Unmeasured — no coverage tool is configured | The manifest's only wired command cannot assert behaviour, so its red result says nothing about `server.js` |
+| Node runner — `node --test` | `node:test` / TAP, Node v22.24.0 | 0 discovered (`1..0`) | 0 | 0 | Unmeasured — nothing is instrumented | A green runner that exits `0` having found nothing is the same signal as an absent suite |
+| Node static gate — `node --check server.js` | Node's own parser | 1 file | 1 | 0 | Not applicable | `server.js` parses clean; this is the only static gate the Node program has |
+| Node dependencies — `npm ls --all`, `npm audit --audit-level=low` | npm 10.9.9 | 2 commands | 2 | 0 | Not applicable | Zero packages resolve and no advisory affects the tree, so nothing is installed before the server runs |
+| Python static gate — `python -B -W error -c "import app"` | CPython 3.13.13, Flask 3.1.3, Werkzeug 3.1.9 | 1 module | 1 | 0 | Not applicable | `app.py` imports warning-free and builds two rules over the nine methods — the only static gate the port has |
+| Node HTTP contract — two paths | `curl.exe` 8.21.0 against the live process | 4 requests | 4 | 0 | Unmeasured — nothing is instrumented | Every path answers `200` / `text/plain` / `Content-Length: 14` / `Hello, World!` with a trailing LF, byte-identical for a root and a non-root path |
+| Node failure paths — bound port, malformed head | Node 22 runtime plus a raw TCP socket | 2 checks | 2 | 0 | Unmeasured — nothing is instrumented | A bound port fails a second instance with exit `1` while the first keeps serving; a malformed head draws the parser's `400` with `Connection: close` and no body |
+| Flask HTTP contract — paths, verbs, startup line | `curl.exe` 8.21.0 against the live process | 18 requests | 18 | 0 | Unmeasured — nothing is instrumented | The port answers `200` with the same 14 bytes on root, nested, static-shaped and newline-bearing paths and on every sendable verb; HEAD sends no body; the startup line prints exactly once |
 
 **Not Covered**
 
-- **The five named error paths** — `SIGINT`/`SIGTERM` handling, `EACCES` on bind, client disconnect mid-request, oversized request headers (`431`) and `MODULE_NOT_FOUND` for the absent `index.js` — were never provoked by any test or run. A human should exercise signal handling and the permission-denied bind before relying on either.
-- **Coverage of `server.js`** is unmeasured: no coverage tool is configured, nothing was ever instrumented over the module, and installing one is outside this delivery. No percentage can be stated — not `0%` and not any other figure.
-- **Rendering of `QA_REPORT.md`** was never exercised, because the project contains no Markdown renderer; the page cap and the structure were verified by line and byte counts (39 lines, 3533 bytes, three areas, 14 bullets) rather than by rendering.
-- **The `curl.exe -si` form the document prints** was executed against the root path only; the second path's four values were captured with separate header and body files, so the `-si` form itself was not used there.
-- **Behaviour under any Node version other than `v22.24.0`**, and under concurrent or sustained traffic, was not exercised: only sequential single requests were made, and the literal port allows one instance per host.
+- **The five named Node error paths** — `SIGINT`/`SIGTERM` handling, `EACCES` on bind, a client disconnect mid-request, oversized request headers (`431`) and `MODULE_NOT_FOUND` for the absent `index.js` — were never provoked by any test or run. A human should exercise signal handling and the permission-denied bind before relying on either.
+- **The port's failure and lifecycle behaviour** — a second Flask instance, a malformed request head, signals and any protocol-level behaviour — was deliberately left unmeasured: the port was required to reproduce four behaviours only, and every such difference is an accepted framework default.
+- **CONNECT in authority form** was never sent to the port; only its registration and the path-form request were exercised.
+- **Coverage of either program** is unmeasured: no coverage tool is configured, nothing was ever instrumented, and no percentage can be stated — not `0%` and not any other figure.
+- **Any language-level test** is absent by design in both programs, so neither the greeting, the status, the framing nor the bind address is protected against regression by anything in the tree.
+- **Rendering of `QA_REPORT.md`** was never exercised, because the project contains no Markdown renderer; its page cap and structure were verified by line and byte counts (39 lines, 3533-byte blob, three areas, 14 bullets) rather than by rendering.
+- **Behaviour under concurrent or sustained traffic**, and under any runtime version other than the two recorded, was not exercised: only sequential requests were made, and the literal port allows one instance of each program per host.
 
 # 4. Runtime Validation & UI Verification
 
-Every flow below was driven against the delivered process as it stands in the checkout, started with `node server.js` and stopped afterwards.
+Both programs were driven against the delivered sources as they stand in the checkout, each started from the repository root on `127.0.0.1:3000`, each stopped afterwards with the port confirmed free. Neither program has a user interface — the only output either produces is a plain-text response on a loopback socket — so this section reports protocol and process behaviour rather than screens.
 
-- ✅ **Start-up** — the process prints `Server running at http://127.0.0.1:3000/` (41 bytes on stdout) only after the socket binds, and stderr stays at zero bytes throughout a normal run.
-- ✅ **Response contract** — `GET /` returns `HTTP/1.1 200 OK`, `Content-Type: text/plain`, `Content-Length: 14` and a 14-byte body `Hello, World!\n`, verified byte for byte.
-- ✅ **Path independence** — `GET /does-not-exist` returns the same status, type and length with a body byte-identical to the root response.
-- ✅ **Dependency-free start** — `npm ls --all` reports an empty tree and no `node_modules` exists; nothing is installed before the server runs.
-- ✅ **Bind conflict** — a second instance against the bound port exits `1` on an unhandled `'error'` event naming `EADDRINUSE`, while the first instance keeps answering `200` with 14 bytes.
-- ✅ **Malformed request head** — a garbage request line draws exactly 47 bytes of `HTTP/1.1 400 Bad Request` with `Connection: close` and no body; the handler never runs and the process survives to answer the next valid request.
-- ✅ **Teardown and port release** — stopping the process that owns the port ends it, and a re-probe of port 3000 succeeds immediately afterwards.
-- ⚠ **Graceful shutdown** — never exercised: `server.js` has no signal handler and no `server.close()`, so behaviour beyond process death on `SIGTERM` is unverified.
-- ⚠ **Concurrency** — never exercised: no load, parallel-client or sustained-traffic run was made, and the literal port allows only one instance per host.
+- ✅ **Node start-up and teardown** — the process prints `Server running at http://127.0.0.1:3000/` on stdout, writes nothing to stderr, a served `200` confirmed the socket was bound, and stopping it released port 3000 with no stale listener.
+- ✅ **Node response contract** — `GET /` returns `HTTP/1.1 200 OK`, `Content-Type: text/plain`, `Content-Length: 14` and a 14-byte body `Hello, World!` with a trailing LF, verified byte for byte.
+- ✅ **Node path independence** — `GET /a-non-root-path` returns the same status, type, length and a byte-identical body.
+- ✅ **Node failure paths** — a second instance exits `1` on an unhandled `EADDRINUSE` while the first keeps answering, and a malformed request head draws exactly 47 bytes of `HTTP/1.1 400 Bad Request` with `Connection: close` and no body.
+- ✅ **Port start-up and teardown** — `python -B app.py` prints the required line exactly once on stdout and zero times on stderr, the listener is a single row on `127.0.0.1:3000` owned by that process, and teardown released the port and wrote no bytecode directory.
+- ✅ **Port response contract** — `HTTP/1.1 200 OK`, `Server: Werkzeug/3.1.9 Python/3.13.13`, `Date`, `Content-Type: text/html; charset=utf-8`, `Content-Length: 14`, `Connection: close`, and the same 14 body bytes.
+- ✅ **Port path surface** — `/`, `/a-non-root-path`, `/a/b/c`, `/static/x.css`, `/a%0ab`, `/%0A%0A` and `/%2e%2e%0a/server.js` each answer `200` with the fixed body, so no path is intercepted by a static rule and a decoded newline never reaches a framework 404.
+- ✅ **Port method surface** — GET, POST, PUT, DELETE, OPTIONS, TRACE and PATCH each `200` with the fixed body; HEAD `200` with no body; path-form CONNECT `200` with the fixed body.
+- ⚠ **CONNECT in authority form** — never exercised against the port; the verb is proven by its registration and by a path-form request, not by an authority-form one.
+- ⚠ **Port failure and lifecycle behaviour** — never exercised: a second Flask instance, a malformed head, signals and shutdown are accepted framework defaults that the port was not asked to match.
 
-**Never exercised at runtime:** the five error paths listed in Section 3, any user interface (the project contains no HTML, CSS, template or asset file, and the only output is `text/plain`), any external integration (there is no datastore driver, outbound client, queue or third-party API anywhere in the tree), and any rendering of the Markdown document. The server writes nothing — no file, log sink or record beyond its one startup line.
+**Never exercised at runtime:** the five Node error paths listed in Section 3, the port's bind-conflict and shutdown behaviour, any exotic verb outside the nine, any request carrying a body or a hostile header value against the Node server, concurrency or sustained traffic against either program, any external integration (there is no datastore driver, outbound client, queue or third-party API anywhere in the tree), and any user interface. Neither program writes anything beyond its startup output; the port additionally emits the framework's own banner and one access line per request on stderr.
 
 # 5. Compliance & Quality Review
 
@@ -122,64 +136,83 @@ Every flow below was driven against the delivered process as it stands in the ch
 
 | Deliverable | Benchmark | Status | Progress |
 |---|---|---|---|
-| Coverage area (`QA_REPORT.md:5-11`) | Accurate statement of the delivered test tooling and of what is absent | ⚠ Partial — the empty dependency tree is stated; the absent `engines` declaration and the zero-byte ignore-list grounding are not | 85% |
-| Response confirmation and path independence (`QA_REPORT.md:13-26`) | Recorded wire values match the running process, on more than one path | ✅ Pass | 100% |
+| Coverage area (`QA_REPORT.md:5-11`) | Accurate statement of the delivered test tooling and of what is absent | ⚠ Partial — the empty dependency tree, both runner results and the unmeasured-coverage statement are present; the absent `engines` declaration and the zero-byte ignore-list grounding are not | 85% |
+| Response confirmation and path independence (`QA_REPORT.md:13-26`) | Recorded wire values match the running process on more than one path | ✅ Pass | 100% |
 | Wording reconciliation (`QA_REPORT.md:27`) | Bytes quoted as observed, real differences named, the quote never smoothed | ✅ Pass | 100% |
-| Error-path inventory and no-handler statement (`QA_REPORT.md:29-39`) | Two paths exercised, the remainder named untested, the absence of handlers stated once | ⚠ Partial — two of the five untested rows describe paths this process can barely reach | 85% |
+| Error-path inventory (`QA_REPORT.md:29-39`) | Two paths exercised, the remainder named untested, the absence of handlers stated once | ⚠ Partial — two of the five untested rows describe paths this process can barely reach | 85% |
 | Report shape and caps | One page, three areas, 14 one-line bullets, no severity model, no finding identifiers, no remediation register, no coverage percentage | ✅ Pass | 100% |
-| Single-file scope and tree preservation | One added path; six pre-existing files byte-identical to `8bb4eb6` | ✅ Pass | 100% |
-| Single runtime and evidence location | One Node version recorded and used; nothing written inside the checkout | ✅ Pass | 100% |
-| User Rule 1 — `npm create` | No scaffolding executed and no scaffold residue in the tree | ⚠ Sanctioned override — the rule's literal intent is undelivered by design, because the no-modification instruction outranks it | 100% |
-| User Rule 2 — empty body | No requirement arises | ✅ Pass (vacuous) | 100% |
+| Single-file scope and tree preservation | One added source path; seven pre-existing paths byte-identical to the base commit | ✅ Pass | 100% |
+| Runtime recording and evidence location | One runtime recorded once for the Node program; captures kept outside the checkout | ✅ Pass | 100% |
+| Port: body, status, port, startup line (`app.py:19,23-24`) | All four behaviours match the reference, verified against the framework's documented behaviour | ✅ Pass | 100% |
+| Port: any-path dispatch (`app.py:7-11,16-17`) | Every decoded path reaches the view, including newline-bearing ones, with no static interception | ✅ Pass | 100% |
+| Port: nine-method surface and compact registration (`app.py:13,16-17`) | Nine verbs registered once and answered | ⚠ Partial — eight sendable verbs plus path-form CONNECT answered; the authority-form request was never constructed | 90% |
+| Port: single-file structure, no comments, no handlers or hardening | One module, zero comments, no error or 404 handler, no environment read, no configuration | ✅ Pass | 100% |
+| User Rule 1 — `npm create`; User Rule 2 — empty body | No scaffolding executed and no scaffold residue; the empty rule imposes nothing | ✅ Pass — Rule 1 sanctioned: the no-modification requirement outranks its two-word body; Rule 2 vacuous | 100% |
 
 ## 5.2 AAP & Rule Divergences and Gaps
 
 | What the AAP/Rule Required | What Was Delivered Instead | Why It Diverged | Impact | Remediation |
 |---|---|---|---|---|
-| Specification §0.6.1: the coverage area establishes the manifest's declared facts, including that no `dependencies`, `devDependencies` or `engines` field is declared | `QA_REPORT.md:7-8` establish the empty dependency tree from `package-lock.json` and `npm ls --all` but never state the absent `engines` field, and do not restate that the two `test*` files are zero-byte ignore lists | The area was written from the manifest's single declared script and the missing test tooling; the declared-shape list was not revisited when the dependency-tree evidence was added | None to accuracy — a reader must open `package.json` for the declared shape | Add one clause naming the two facts (0.5h) |
-| Specification §0.6.3: a seven-row error inventory, two rows exercised and five named untested with one line each | `QA_REPORT.md:31-39` reproduce the seven rows exactly, with both exercised outcomes recorded verbatim | The seven-row set was fixed by the specification, so reproducing it was mandatory; `EACCES` above port 1024 and a mid-request client disconnect barely occur against a handler that answers from a literal | The untested list reads as a fuller failure surface than the code supports | Reword the two rows as unlikely rather than merely unexercised (0.5h) |
-| User Rule 1 "New-rules Attach-01dec", whose entire body is the scaffolding command `npm create` | Not executed. No skeleton, no new directory, no manifest rewrite and no lockfile regeneration; the tree holds the same nine paths | **Sanctioned** — the instruction not to modify any file or add a dependency, carried at specification §0.1.3 and §0.3.2, outranks the rule, and the rule body names no target or constraint that survives that prohibition | Any genuine scaffolding intent is undelivered; in exchange the six delivered files stay byte-identical and the lockfile is untouched | Confirm no scaffolding was wanted and record the disposition inside the repository (0.5h) |
-| Specification §0.2.2, §0.6.2 and §0.7: the runtime recorded is Node `v22.23.5` with npm `11.21.3` | `QA_REPORT.md:3` records Node `v22.24.0` — the value `node --version` returns here — and quotes no npm version | **Sanctioned** — accuracy of every recorded value governs this document, and a document whose purpose is to record what it observed cannot name a runtime the environment does not run | None; the recorded value is the one every check ran under | None — the value must not be reverted to the pinned one |
-| Specification §0.6.2: the differences from the prompt's "Hello World" are enumerated as the comma, the capital `W`, the exclamation mark and the trailing newline | `QA_REPORT.md:27` names the comma, the exclamation mark and the trailing newline, and states that the capital `W` matches the prompt | **Sanctioned** — the prompt's own wording capitalises the `W` and the delivered bytes carry `0x57`, so the specification's enumeration was the imprecise statement and accuracy governs | None; the sentence is the accurate one | None — the sentence is correct as written |
+| §0.8.1/§0.2.1/§0.3.1: `QA_REPORT.md` is the only file written; no other path is created | A second new file, `app.py`, at the repository root; the other seven paths untouched | **Sanctioned** — the request required the port in a new file, and that instruction outranks the specification | None; the "nothing else changes" promise holds in substance | None |
+| §0.7/§0.1.3: one Node runtime, and no other runtime named or exercised | Python 3.13.13 with Flask 3.1.3 and Werkzeug 3.1.9 runs `app.py`; nothing was installed | **Sanctioned** — a Python port cannot execute on Node | Two runtimes now serve one repository, one program each | None |
+| §0.7 legacy disposition: nothing is ported or replaced | `server.js` ported to `app.py` beside an untouched original | **Sanctioned** — the request is a port | Two implementations of one contract must be kept in step | None |
+| §0.6.2: the recorded `Content-Type` is `text/plain` | The port answers `text/html; charset=utf-8`, with the framework's own `Server` and `Date` headers | **Sanctioned** — the framework's default for a returned string, and the request accepted framework defaults | A client keying on media type sees a different type from the port than from the original; body and `Content-Length: 14` unchanged | None; the recorded `text/plain` remains true of `server.js` |
+| §0.2.2/§0.6.3: no router, hence no 404 path and no method-not-allowed path | Two registered path rules over the nine methods, with the framework's static route disabled | **Sanctioned** — reproducing any-path/any-method inside the framework requires a route | A verb outside the nine is refused by the framework instead of answered | None |
+| §0.2.3: no external research was conducted | The official Flask/Werkzeug documentation was consulted for the four values | **Sanctioned** — the request required verification rather than assumption | None; the four values were then measured live | None |
+| §0.6.2/§0.6.4/§0.8.2 plus the request's "no documentation": the report documents the server | `QA_REPORT.md` byte-identical and silent about the port; no README, no dependency file, no comment; the branch documents still describe only the Node server | **Sanctioned** — the request forbids documentation of any kind | A reader of the repository has no in-repo description of the port or of its dependencies | One manifest for the Python path is carried as remaining work; the documents are otherwise unchanged by direction |
+| User Rule 1 "New-rules Attach-01-dec", whose entire body is `npm create` | Not executed; no skeleton, no manifest rewrite, no lockfile regeneration | **Sanctioned** — the no-modification requirement and the single-file constraint outrank a two-word rule body | Any genuine scaffolding intent is undelivered; the manifests stay byte-identical | Record the disposition inside the repository (0.5h) |
+| The request: the startup message printed once, as the reference prints it from a bound socket | Printed once immediately before the bind | **Sanctioned** — the framework offers no post-bind hook inside `app.run`, and the reloader that would provide one is forbidden and would print the line twice | A readiness check keyed to the line alone can pass before the socket serves; a served response is the reliable evidence | None; document readiness as a served `200` |
+| The request: a single new file | No dependency manifest for Flask or Werkzeug | **Sanctioned** — a second file would break the single-file constraint | The port cannot be reproduced on a host that lacks those versions | Add one manifest pinning both versions (0.5h) |
+| The request: the nine standard methods registered and tested | Eight sendable verbs plus path-form CONNECT answered; CONNECT registered but never sent in authority form | **Sanctioned in part** — `curl` cannot send an authority-form request to an origin server and protocol edge cases were excluded | One verb is proven by registration rather than by traffic | Send one authority-form request over a raw socket (0.5h) |
+| The reference answers every decoded path at `200` | Delivered through a custom `path` converter registered on the app's own map (`app.py:2,7-11`), whose character class admits a newline | The framework's built-in converter cannot match a newline, so without the registered converter a newline-bearing path reaches a framework 404 instead of the view | None: newline-bearing paths answer `200` with the fixed body | None |
+| The reference's failure and lifecycle behaviour | Left as the framework's: a second instance on Windows binds the same loopback port instead of failing, a malformed head draws the framework's own 400 page, an access log and banner go to stderr, and `FLASK_DEBUG` in the environment would enable the debugger and print the startup line twice | **Sanctioned** — the request accepted framework defaults and forbade measuring or documenting them | The two programs degrade differently; a reader must not assume parity under failure | None; treat the port's failure behaviour as the framework's |
+| §0.6.1: the coverage area establishes the manifest's declared facts | The empty dependency tree is stated; the absent `engines` field and the zero-byte ignore-list grounding are not | Written from the manifest's single script and the missing test tooling; the declared-shape list was not revisited | A reader must open `package.json` for the declared shape; nothing stated is false | Add one clause naming both facts (0.5h) |
+| §0.6.3: a seven-row error inventory with five paths named untested | All seven rows present and both exercised outcomes recorded; two of the five untested rows describe paths this process can barely reach | The row set was fixed by the specification, so reproducing it was mandatory | The untested list reads as a fuller failure surface than the code supports | Reword the two rows as unlikely rather than merely unexercised (0.5h) |
 
-**The declared shape of the manifest.** `QA_REPORT.md:7` tells the reader that `package.json` declares one script and no test infrastructure, and `:8` proves the dependency tree is empty from the lockfile and `npm ls --all`. What neither line says is that the manifest also declares no `engines` field, and that the only two files whose names contain `test` are zero-byte ignore lists rather than test artifacts. Those are exactly what make the absence claim checkable from the document alone, without opening the manifest. The fix is a single clause on one line; it changes no value and no other sentence. Decide whether the coverage area should carry that evidence inline or leave it to `package.json`.
+**A second implementation now exists.** The repository carries two programs that answer the same request. The port reproduces the four behaviours the request named and nothing else, so the two are not interchangeable in general: media type, failure behaviour and dependency set all differ. The contract therefore lives in two files with nothing asserting that they still agree — `server.js:6-10` and `app.py:16-19` — and only live requests compare them today. Decide whether both should survive. Retiring `server.js` means also re-pointing the QA record, which documents the Node program specifically; keeping both means one suite must run against each.
 
-**The scaffolding instruction.** Rule 1's entire body is `npm create`. Executing it would generate a project skeleton and rewrite `package.json` and `package-lock.json` — the two files the work is required to leave byte-identical, along with `server.js` and the three ignore lists. The no-modification instruction outranks the rule, so the command was not run and nothing in the tree records the decision. That last point is the residual risk: a reader who finds the rule beside an untouched manifest has nothing telling them it was settled deliberately, and could reinstate the command. Record the disposition where the repository is read, and confirm that no scaffolding was intended.
+**The port is not a wire-identical clone, and the request did not ask for one.** Four behaviours were fixed — the 14-byte body, the 200 status, port 3000 and the startup line — and each was verified against the framework's documentation and then measured live. Everything else diverges by design: `Content-Type: text/html; charset=utf-8` instead of `text/plain`, the framework's `Server` and `Date` headers, `Connection: close` on every response, a banner and one access line per request on stderr, and a second instance on Windows binding the same loopback port instead of failing. Treat the four values as the contract and the rest as properties of the framework the port runs on.
 
-**Two error rows the process can barely reach.** Two of the five untested rows are `EACCES` on bind and client disconnect mid-request. Port 3000 sits above 1024, so an unprivileged bind does not raise `EACCES` here, and the handler answers from a literal without ever awaiting the peer, so a mid-request disconnect has almost no window to matter. Both are named as untested, which is truthful, but the list reads as a fuller picture of the server's failure surface than `server.js` supports. Either reword the two rows to say these paths are unlikely rather than merely unexercised, or replace them with paths the process can reach, such as accept-time descriptor exhaustion. Neither change touches the two exercised rows.
+**The Python path has no declared dependency.** `app.py` imports `Flask` and `werkzeug.routing.PathConverter` from whatever the host provides; here that is Flask 3.1.3 and Werkzeug 3.1.9, verified from the installed distribution metadata. Nothing in the repository names either version, so a fresh machine cannot reproduce the port, and a host carrying a different Werkzeug could route a newline-bearing path differently — the converter this file registers rebuilds the `path` converter, whose behaviour is framework-internal. One manifest pinning both versions closes the gap and costs half an hour; until then the port is reproducible only where those two versions are already installed.
+
+**The port is undocumented inside the repository.** `QA_REPORT.md` states at its scope line that no repository file was modified and describes the Node server only; it says nothing about `app.py`, and no README, dependency file or comment was added. That was the instruction, and the record remains accurate because `server.js` is untouched. The consequence is that a reader who finds `app.py` beside `server.js` has to read the file to learn what it is, which four behaviours it promises, and why it carries a converter class in place of the built-in one. The branch documents under `blitzy/documentation/` describe the Node server and record the specification's runtime, not the port.
+
+**Two accuracy items remain in the QA record.** The coverage area proves the dependency tree is empty but never says that the manifest declares no `engines` field and that the only files whose names contain `test` are zero-byte ignore lists — exactly the facts that make the absence claim checkable from the document alone (`QA_REPORT.md:7-8`). The error-path area reproduces the seven-row set it was given, but two of the five untested rows — `EACCES` on a port above 1024 and a mid-request client disconnect — describe paths a handler that answers from a literal can barely reach (`QA_REPORT.md:36-37`). Neither sentence is false; both understate how precisely the record is grounded.
+
+**One verb is proven by registration rather than traffic.** `CONNECT` appears in both route rules' method sets and a path-form `CONNECT` was answered with the fixed body, but an authority-form request was never sent, because `curl` cannot issue one to an origin server and the request excluded protocol-level edge cases. The consequence is narrow: if a proxy-style client ever sends `CONNECT host:port HTTP/1.1`, the reply is unverified. A raw-socket request settles it in half an hour and needs no change to `app.py` unless the reply differs from the fixed body.
 
 # 6. Risk Assessment
 
 | Risk | Category | Severity | Probability | Mitigation | Status |
 |---|---|---|---|---|---|
-| No automated regression protection: the single behaviour is asserted by nothing, `npm test` exits `1` unconditionally and `node --test` exits `0` having discovered nothing, so neither signal can detect a change | Technical | High | High | Add a `node:test` suite that starts the server and asserts the four wire values plus the two exercised error paths; until then treat the document's recorded values as the contract | Open |
-| Recorded values drift silently: nothing links the document's four wire values, exit codes or `400` reply to the code that produces them | Technical | High | Medium | Re-run the two requests and the two error checks whenever `server.js` changes, or land the suite above | Open |
-| Hard-coded host-global port: the literal `127.0.0.1:3000` at `server.js:3-4` has no configuration, fallback or retry, so a second instance exits `1` and any concurrent run on a shared host collides | Technical / Operational | Medium | High on a shared host | Probe before binding and hold the port only for the check window; longer term make host and port configurable | Accepted |
-| No graceful shutdown: no signal handler and no `server.close()`, so termination drops in-flight requests | Operational | Medium | Medium | Register a `SIGTERM`/`SIGINT` handler that closes the listener with a timeout before exit | Accepted |
-| Client-triggered `400` responses leave no trace: the parser replies with `Connection: close` while the process writes nothing to stdout or stderr | Operational | Medium | Medium | Add a `clientError` listener that logs the remote address and error code | Accepted |
-| Loopback-only bind is the sole access control: no authentication, no TLS, no rate limiting, and no body or header limit beyond the runtime defaults | Security | High if the bind widens | Low | Keep the literal loopback bind; add authentication and TLS before any change to a wider address | Accepted |
-| Dead manifest entry point: `main` names `index.js`, which does not exist, so `node .` and `require('.')` fail with `MODULE_NOT_FOUND` and any tool consuming the manifest breaks | Integration | Low | Medium | Correct `main` or declare an explicit `start` script if a tool ever consumes the manifest | Open |
-| No CI pipeline and no static analysis beyond `node --check`: no linter, formatter, type checker, coverage tool or workflow exists | Integration | Low | High | Gate changes on `node --check server.js` plus the suite above in a minimal workflow | Open |
+| No automated regression protection in either program: `npm test` exits `1` unconditionally, `node --test` exits `0` having discovered nothing, and no Python test exists, so a change to the greeting, the status, the framing or the bind address is detected by nothing | Technical | High | High | Add a `node:test` suite for `server.js` and a `unittest`/`pytest` suite for `app.py`, each starting the program and asserting the four wire values, a second path and one newline-bearing path | Open |
+| Two implementations of one contract with no cross-check between them: `server.js:6-10` and `app.py:16-19` can drift and only live requests compare them | Technical | High | Medium | Run one suite against both programs, or retire one; until then re-run the recorded checks whenever either file changes | Open |
+| The port's dependencies are undeclared: Flask 3.1.3 and Werkzeug 3.1.9 are whatever the host provides, and the custom `path` converter relies on framework-internal routing behaviour | Integration | High | High | Add one manifest pinning both versions and install from it on a clean host before deploying | Open |
+| The port runs the framework's development server: no production WSGI server, no request timeouts, no concurrency tuning, and a debugger that activates if `FLASK_DEBUG` is exported, which also prints the startup line twice | Operational | High | Medium | Serve the app under a production WSGI server with an explicit, clean environment, and never export `FLASK_DEBUG` on a shared host | Open |
+| Both listeners are loopback-only with no TLS, authentication, rate limiting or header limit beyond runtime defaults; widening the bind would expose the fixed greeting and, for the port, the framework's error pages | Security | High if the bind widens | Low | Keep the literal loopback bind; add TLS and authentication before any change to a wider address | Accepted |
+| Process lifecycle differs between the programs and neither handles shutdown: a second Flask instance on Windows binds the same port instead of failing, `server.js` exits `1` on an unhandled `EADDRINUSE`, and neither registers a signal handler or closes its listener | Operational | Medium | Medium | Register a `SIGTERM`/`SIGINT` handler that closes the listener with a timeout; start one instance of either program per host and probe the port first | Accepted |
+| Readiness can be misread: the port prints its startup line before the bind, so a probe keyed to the line alone can pass while nothing is serving | Operational | Medium | Medium | Treat a served `200` with a 14-byte body as readiness, not the log line | Open |
+| No CI, static analysis or coverage: the only gates are `node --check server.js` and a Python import; there is no linter, formatter, type checker, workflow or instrumentation over either program | Integration | Medium | High | Gate changes on both static gates plus the suites above in a minimal workflow, and add coverage once a test exists | Open |
 
-The four Accepted rows describe deliberate properties of the delivered code rather than oversights: the fixed port, the loopback bind, the absent shutdown path and the absent client-error logging are precisely what the QA record documents, and changing any of them would invalidate the values it states. The four Open rows all follow from one fact — nothing pins the behaviour — and the first mitigation in the table covers most of them.
+The two Accepted rows describe deliberate properties of the delivered code rather than oversights: the loopback bind and the absent shutdown path are exactly what the QA record documents for `server.js`, and changing either would invalidate the values it states. The Open rows follow from two facts — nothing pins either program's behaviour, and the port's runtime is whatever the host provides — so the first two mitigations in the table cover most of them.
 
 # 7. Visual Project Status
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': {'pie1': '#5B39F3', 'pie2': '#FFFFFF', 'pieStrokeColor': '#B23AF2', 'pieOuterStrokeColor': '#B23AF2'}}}%%
 pie title Project Hours Breakdown
-    "Completed Work (12.5h)" : 12.5
-    "Remaining Work (1.5h)" : 1.5
+    "Completed Work (18.5h)" : 18.5
+    "Remaining Work (2.5h)" : 2.5
 ```
 
-The scoped work resolves to 12.5 completed hours and 1.5 remaining hours out of 14.0, which is the 89% reported in 1.2 and the same 1.5h itemised in 2.2.
+The scoped work resolves to 18.5 completed hours and 2.5 remaining hours out of 21.0, which is the 88% reported in 1.2 and the same 2.5h itemised in 2.2.
 
-**Requirement status across the 16 requirements in scope**
+**Requirement status across the 33 requirements in scope**
 
 | Status | Count | Requirements |
 |---|---|---|
-| Completed | 14 | Response confirmation and path independence; wording reconciliation; the three-area shape; caps and apparatus discipline; the single recorded runtime; tree preservation; check budget, readiness and teardown; file mapping; Rule 1 (sanctioned override); Rule 2 (vacuous); the in-place improvement of the document; `server.js` preserved as its subject; the documentation files left untouched; live observation of every recorded value |
-| Partially completed | 2 | Coverage area — the manifest's absent `engines` declaration and the zero-byte ignore-list grounding are not stated; error-path area — two of the five untested rows describe paths this process can barely reach |
+| Completed | 30 | Response confirmation and path independence; wording reconciliation; the three-area shape; caps and apparatus discipline; the single recorded runtime; tree preservation; check budget, readiness, evidence location and teardown; file mapping; both user rules; live observation of every recorded value; and the port's single-file delivery, body, status, port, startup line, any-path dispatch, compact method list, documented behaviour verification, absent handlers, absent documentation, absent comments, reading discipline and concise statement |
+| Partially completed | 3 | Coverage area — the manifest's absent `engines` declaration and the zero-byte ignore-list grounding are not stated; error-path area — two of the five untested rows describe paths this process can barely reach; method surface — the CONNECT authority-form request was never constructed |
 | Not started | 0 | — |
 
 **Remaining work by priority**
@@ -187,41 +220,49 @@ The scoped work resolves to 12.5 completed hours and 1.5 remaining hours out of 
 | Priority | Hours | Items |
 |---|---|---|
 | High | 0.0 | — |
-| Medium | 1.0 | State the absent `engines` declaration and the ignore-list evidence; record the `npm create` disposition inside the repository |
-| Low | 0.5 | Reword the two doubtful-reachability error rows |
+| Medium | 1.5 | Declare the Python path's dependencies; record the `npm create` disposition inside the repository; state the manifest's absent `engines` declaration and the ignore-list evidence |
+| Low | 1.0 | Exercise a CONNECT authority-form request; reword the two doubtful-reachability error rows |
 
-No remaining item is High priority. Every capability the delivery promised is present and reproduced, and the three open items are accuracy refinements a reader can act on without blocking use of the document; one of them — recording the scaffolding disposition — is a path-to-production record rather than a requirement. The High-tagged action in 1.6 is an operating practice (re-check the recorded values whenever the module changes), not a work item, and it carries no hours.
+No remaining item is High priority. Every capability the delivery promised is present and was reproduced live, and the five open items are one path-to-production manifest, one repository record and three refinements a reader can act on without blocking use of either program. The High-tagged action in 1.6 is an operating practice — re-check the recorded values whenever a source file changes — not a work item, and it carries no hours.
 
 # 8. Summary & Recommendations
 
-This delivery produced one document and left the codebase otherwise untouched. `QA_REPORT.md` is 39 lines long, carries three areas, and states three things a reader can act on: the project has no test suite at all, the server answers every path with a fixed 14-byte greeting, and seven failure paths exist of which two were exercised and five were not. Every value in it was reproduced against the running process — `HTTP/1.1 200 OK`, `text/plain`, `Content-Length: 14` and `Hello, World!\n` on both a root and a non-root path, the parser's `400 Bad Request` with `Connection: close` for a malformed head, and exit `1` with an unhandled `EADDRINUSE` when a second instance meets the bound port. The six files the document describes are byte-identical to commit `8bb4eb6`, and the document itself is the only path the work adds.
+This delivery leaves the repository with two runnable programs and one document. `server.js` is untouched: a 14-line Node HTTP server that answers every request on `127.0.0.1:3000` with `Hello, World!` and a trailing newline. `app.py` is 24 lines of Python 3 that reproduces that contract on any path and any of the nine standard methods, verified against the framework's documented behaviour and then measured live — the same 14 bytes, the same status, the same port, the same startup line printed once. `QA_REPORT.md` records the Node server as it behaves: no test suite, an always-failing placeholder script, an empty dependency tree, unmeasured coverage, the four wire values on two paths, and seven failure paths of which two were exercised and five were not.
 
-The work is 89% complete: 12.5 of 14.0 hours. What remains is not missing functionality but three small closings — one clause in the coverage area naming the manifest's absent `engines` declaration and the two zero-byte ignore lists, a note inside the repository recording why the `npm create` instruction was not executed, and a reword of the two error rows that describe paths this process can barely reach. Each is half an hour and none changes a value the document records. No requirement was left unstarted, and the two rules the project was given are either settled by a higher instruction or empty.
+The work is 88% complete: 18.5 of 21.0 hours. What remains is not missing functionality but five small closings — one manifest declaring Flask 3.1.3 and Werkzeug 3.1.9 for the Python path, one note inside the repository recording why the `npm create` rule was declined, one clause naming the manifest's absent `engines` field and the two zero-byte ignore lists, one authority-form CONNECT request against the port, and a reword of the two error rows that describe paths the Node process can barely reach. Each is half an hour, four of the five change no delivered behaviour, and none is High priority.
 
-Two metrics say most about the delivered state. First, the runners the project offers are uninformative in opposite directions: `npm test` exits `1` unconditionally and `node --test` exits `0` having discovered nothing, so neither can report a regression in the greeting, the header, the status or the bind address. Second, every value the document states is empirical — measured on a live process and true of the code as committed — which is why the six reference files being byte-identical to `8bb4eb6` matters as much as the values themselves. The success measures follow from those two facts, and all four hold: three areas present, four wire values plus both exercised error paths reproduced, the page and shape caps kept, and the reference files unmodified.
+Three measurements say most about the delivered state. The runner surface is uninformative in both languages: `npm test` exits `1` unconditionally, `node --test` exits `0` having discovered nothing, and no Python test exists, so nothing in the tree can detect a change to the greeting, the status, the framing or the bind. The port's four values were each verified twice — once against the framework's documentation and once on the wire — which is why the byte-level captures matter more than the prose describing them. And the seven pre-existing paths are byte-identical to `8bb4eb6`, so the QA record's statements remain true of the code they describe rather than of a tree that drifted.
 
-Production readiness separates into two answers. As a documentation deliverable this work is ready to hand over: accurate, internally consistent and inside every cap it was given. As a service, `hello_world` is a loopback-only demonstration — no authentication, no TLS, no rate limiting, no graceful shutdown, no operator-visible logging of rejected traffic, and a bind address hard-coded to a single host and port. Before it serves anything beyond a local check, add the suite that pins its behaviour, a `clientError` log, a signal handler that closes the listener, and authentication with TLS in front of any widening of the bind. Those are operator improvements outside the scope of this delivery; they appear in Section 6 with that caveat and are not counted in the remaining hours.
+Production readiness separates into three answers. As a QA deliverable the record is accurate, internally consistent and inside every cap it was given. As the Node service it describes, `hello_world` is a loopback-only demonstration: no authentication, no TLS, no rate limiting, no graceful shutdown, no client-error logging and a hard-coded address. As a port, `app.py` matches the four named behaviours and adds the framework's own media type, headers, access log and development server, and it has no declared dependency. Before either serves anything beyond a local check, add the suite that pins the four values for both programs, declare the Python dependencies, put a production WSGI server in front of `app.py`, and add authentication with TLS before any widening of the bind.
 
-The critical path to a production handover is therefore short and ordered: pin the recorded contract with a suite, close the three documentation items, then decide how far the listener should reach and add the controls that decision requires. Nothing in the current tree blocks the first step, and the four wire values already recorded are the specification that suite should assert.
+The critical path to handover is short and ordered: pin the recorded contract with a suite that runs against both programs, close the five open items, then decide whether one implementation or two is intended — because two files that answer the same request will diverge the moment nothing compares them. Nothing in the current tree blocks the first step, and the four wire values, the any-path behaviour and the two exercised failure paths already recorded are the specification that suite should assert.
 
 # 9. Development Guide
 
-All commands below are PowerShell, and each was run in this checkout with the result stated. On Linux or macOS the three host-specific steps differ and are given in the note at the end.
+All commands below are PowerShell 5.1 and each was run in this checkout with the result stated. On Linux or macOS the host-specific steps differ and are noted at the end of the usage section.
 
 ## System prerequisites
 
-- **Node.js 22** — the delivered, verified runtime here is `v22.24.0`. The code needs nothing newer and declares no `engines` constraint.
-- **npm 10.9.9** — ships with the runtime and is used only to read the manifest and run its one script.
-- **curl** — `curl.exe` on Windows PowerShell, where bare `curl` is the `Invoke-WebRequest` alias; use `curl.exe` explicitly.
+- **Node.js 22** — the verified runtime here is `v22.24.0`. The code needs nothing newer and declares no `engines` constraint.
+- **npm 10.9.9** — ships with the runtime; used only to read the manifest and run its one script.
+- **Python 3.13** — the verified runtime here is `3.13.13`, with **Flask 3.1.3** and **Werkzeug 3.1.9** already installed. The port needs those two packages; nothing else.
+- **curl** — `curl.exe` on Windows PowerShell, where bare `curl` is the `Invoke-WebRequest` alias; always call `curl.exe`.
 
 ```powershell
-node --version    # v22.24.0
-npm --version     # 10.9.9
+node --version      # v22.24.0
+npm --version       # 10.9.9
+python --version    # Python 3.13.13
+python -c "import importlib.metadata as m; print('flask', m.version('flask')); print('werkzeug', m.version('werkzeug'))"
+# flask 3.1.3
+# werkzeug 3.1.9
+curl.exe --version  # curl 8.21.0
 ```
+
+PowerShell 5.1 has no `&&` and no `||`: chain with `;` and test `if ($LASTEXITCODE -eq 0) { ... }`.
 
 ## Environment setup and dependencies
 
-There is nothing to install and nothing to configure. The project resolves zero packages, reads no environment variable, and has no `.env` file, no build step, no transpilation and no virtual environment:
+There is nothing to install and nothing to configure for the delivered state. The Node program resolves zero packages and has no `.env`, build, transpile or virtual environment:
 
 ```powershell
 Set-Location <repository-root>
@@ -229,38 +270,53 @@ npm ls --all    # hello_world@1.0.0, then `-- (empty); exit 0
 npm run         # one lifecycle script: test = echo "Error: no test specified" && exit 1
 ```
 
-Do not run `npm install`, `npm ci` or `npm add`: there is nothing to install, and they would rewrite `package-lock.json`, which must stay byte-identical to the committed file.
+Do not run `npm install`, `npm ci` or `npm add`: there is nothing to install, and they would rewrite `package-lock.json`, which must stay byte-identical to the committed file. The Python program runs on the interpreter's already-installed Flask and Werkzeug; do not create a virtual environment unless you intend to pin the versions, which is a separate task.
 
-The only static gate the project has is a syntax check:
+The two static gates the project has:
 
 ```powershell
-node --check server.js    # exit 0, no output
+node --check server.js                          # exit 0, no output
+python -B -W error -c "import app"              # exit 0; builds 2 rules over the nine methods
 ```
+
+Always pass `-B` (or set `PYTHONDONTWRITEBYTECODE=1`) when running the Python program, so no `__pycache__` directory appears in the checkout.
 
 ## Starting the application
 
-The entry point is `node server.js` from the repository root. It binds the literal `127.0.0.1:3000` with no fallback, so only one instance can run per host: probe the port first, and wait with a growing backoff if it is held by something you did not start.
+Port 3000 is hard-coded in both programs, so only one instance of either can run per host at a time. Probe first, and wait with a growing backoff if something you did not start holds it.
 
 ```powershell
 # 1. probe: no output means port 3000 is free
 Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue
 
-# 2. start, keeping stdout and stderr outside the checkout
-$log = "$env:TEMP\hello_world.out.log"
-$err = "$env:TEMP\hello_world.err.log"
+# 2a. start the Node server, keeping stdout and stderr outside the checkout
+$log = "$env:TEMP\hello.out.log"; $err = "$env:TEMP\hello.err.log"
 $p = Start-Process node -ArgumentList 'server.js' -WorkingDirectory <repository-root> `
      -RedirectStandardOutput $log -RedirectStandardError $err -PassThru -WindowStyle Hidden
 
-# 3. wait for the readiness line rather than sleeping
+# 2b. or start the Flask port the same way
+$log = "$env:TEMP\hello-py.out.log"; $err = "$env:TEMP\hello-py.err.log"
+$p = Start-Process python -ArgumentList '-B','app.py' -WorkingDirectory <repository-root> `
+     -RedirectStandardOutput $log -RedirectStandardError $err -PassThru -WindowStyle Hidden
+
+# 3. wait for the startup line, never a fixed sleep
 while (-not ((Test-Path $log) -and ((Get-Content $log -Raw) -match 'Server running at'))) { Start-Sleep -Milliseconds 100 }
 Get-Content $log    # Server running at http://127.0.0.1:3000/
 ```
 
-Readiness is that stdout line — 41 bytes, printed from the `listen` callback only after the socket binds. Wait for it rather than sleeping, or a slow bind turns a healthy server into a false failure. `npm start` also works because npm falls back to `node server.js` when the manifest declares no `start` script, but the manifest itself declares none; use `node server.js` in scripts. `node .` and `require('.')` fail, because `main` names an `index.js` that does not exist.
+The line is the same for both programs. For the Node server it is printed from the `listen` callback, so it cannot appear before the socket binds. For the port it is printed immediately before `app.run`, so confirm a served response before trusting readiness:
+
+```powershell
+for ($i = 0; $i -lt 100; $i++) { $c = curl.exe -sS -o NUL -w "%{http_code}" http://127.0.0.1:3000/ 2>$null; if ($c -eq '200') { break }; Start-Sleep -Milliseconds 100 }
+$c    # 200
+```
+
+`npm start` also runs the Node program, because npm falls back to `node server.js` when the manifest declares no `start` script. `node .` fails in the module loader with `MODULE_NOT_FOUND`, because `main` names an `index.js` that does not exist.
 
 ## Verification steps
 
 ```powershell
+# the Node program: four fields and the exact body bytes
 curl.exe -si http://127.0.0.1:3000/
 #HTTP/1.1 200 OK
 #Content-Type: text/plain
@@ -271,20 +327,49 @@ curl.exe -si http://127.0.0.1:3000/
 #
 #Hello, World!
 
-# the same four values on a second path, with an identical body
-curl.exe -sS -D "$env:TEMP\h2.txt" -o "$env:TEMP\b2.bin" http://127.0.0.1:3000/does-not-exist
-(Get-Content "$env:TEMP\h2.txt" | Select-String 'HTTP/|Content-Type|Content-Length') -join "`n"
-([System.IO.File]::ReadAllBytes("$env:TEMP\b2.bin") | ForEach-Object { $_.ToString('x2') }) -join ''   # 48656c6c6f2c20576f726c64210a
+# the Flask port: same body, framework headers
+curl.exe -si http://127.0.0.1:3000/
+#HTTP/1.1 200 OK
+#Server: Werkzeug/3.1.9 Python/3.13.13
+#Date: <the framework sets this>
+#Content-Type: text/html; charset=utf-8
+#Content-Length: 14
+#Connection: close
+#
+#Hello, World!
+
+# byte-level check, true of both programs
+curl.exe -sS -o "$env:TEMP\body.bin" http://127.0.0.1:3000/
+(([System.IO.File]::ReadAllBytes("$env:TEMP\body.bin") | ForEach-Object { $_.ToString('x2') }) -join '')
+# 48656c6c6f2c20576f726c64210a        (14 bytes, trailing 0a)
 ```
 
-The two exercised failure modes, both safe to reproduce while the server is running:
+The path and method surface, the same for both programs — every row answers `200` with those 14 bytes:
+
+```powershell
+foreach ($u in '/', '/a-non-root-path', '/a/b/c') {
+  "$u -> " + (curl.exe -sS -o NUL -w "%{http_code} %{size_download}" "http://127.0.0.1:3000$u")
+}
+foreach ($m in 'GET','POST','PUT','DELETE','OPTIONS','TRACE','PATCH') {
+  "$m -> " + (curl.exe -sS -X $m -o NUL -w "%{http_code} %{size_download}" http://127.0.0.1:3000/probe)
+}
+curl.exe -sS -I -o NUL -w "HEAD %{http_code} %{size_download}`n" http://127.0.0.1:3000/probe    # HEAD 200 0
+```
+
+The port additionally answers paths the Node server's handler never distinguishes, including one carrying an encoded newline:
+
+```powershell
+curl.exe -sS -o "$env:TEMP\lf.bin" -w "%{http_code} %{size_download}`n" "http://127.0.0.1:3000/a%0ab"   # 200 14
+```
+
+The two failure checks that apply to the Node server only:
 
 ```powershell
 # 1. bind conflict: a second instance exits 1 while the first keeps serving
 $p2 = Start-Process node -ArgumentList 'server.js' -WorkingDirectory <repository-root> `
       -RedirectStandardOutput "$env:TEMP\s2.out" -RedirectStandardError "$env:TEMP\s2.err" -PassThru -Wait -WindowStyle Hidden
 $p2.ExitCode          # 1
-Get-Content "$env:TEMP\s2.err" | Select-Object -First 6   # node:events:497 throw er; // Unhandled 'error' event
+Get-Content "$env:TEMP\s2.err" | Select-Object -First 6   # Unhandled 'error' event
                                                           # Error: listen EADDRINUSE: address already in use 127.0.0.1:3000
 curl.exe -sS -o NUL -w "%{http_code} %{size_download}" http://127.0.0.1:3000/   # 200 14
 ```
@@ -297,11 +382,13 @@ const net = require('net');
 const s = net.createConnection({ host: '127.0.0.1', port: 3000 }, () => s.write('GARBAGE REQUEST HEAD\r\n\r\n'));
 const c = [];
 s.on('data', d => c.push(d));
-s.on('end', () => { const b = Buffer.concat(c); console.log(b.length, b.toString('hex')); process.exit(0); });
+s.on('end', () => { const b = Buffer.concat(c); console.log(b.length, b.toString().replace(/\r\n/g, '|')); process.exit(0); });
 '@
 Set-Content -Path "$env:TEMP\probe.js" -Value $probe -Encoding ASCII
-node "$env:TEMP\probe.js"    # 47 485454502f312e3120343030204261642052657175657374...  (400 Bad Request, Connection: close, no body)
+node "$env:TEMP\probe.js"    # 47 HTTP/1.1 400 Bad Request|Connection: close||
 ```
+
+Do not repeat those two checks against the port: it prints its own banner and one access line per request on stderr, and on Windows a second Flask instance binds the same loopback port instead of failing, so an `EADDRINUSE`-style assertion is not valid there.
 
 Tear the process down and confirm the port is free — never stop a process you did not start:
 
@@ -309,19 +396,12 @@ Tear the process down and confirm the port is free — never stop a process you 
 $owner = (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProcess
 if ($owner -eq $p.Id) { Stop-Process -Id $owner -Force }
 Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue   # nothing
-git status --porcelain                                                            # nothing
-```
-
-The two runners the manifest and runtime provide, for reference — neither is a regression signal:
-
-```powershell
-npm test        # exit 1: Error: no test specified   (the npm-init placeholder)
-node --test     # exit 0: TAP version 13, 1..0, # tests 0, # pass 0, # fail 0
+git status --porcelain -uall                                                       # nothing
 ```
 
 ## Example usage
 
-A complete check from a cold start, in one pass:
+A complete check of either program from a cold start, in one pass:
 
 ```powershell
 $p = Start-Process node -ArgumentList 'server.js' -WorkingDirectory <repository-root> -PassThru -WindowStyle Hidden
@@ -330,16 +410,20 @@ curl.exe -si http://127.0.0.1:3000/
 Stop-Process -Id $p.Id
 ```
 
-The server answers every method and every path identically — it never reads the request — so there is no route to exercise beyond the greeting itself. **On Linux or macOS** the equivalents are `ss -ltn 'sport = :3000'` for the probe, `node server.js > "$log" 2>&1 &` followed by `until grep -q 'Server running at' "$log"; do sleep 0.1; done` for the start, and `kill "$(pgrep -f 'node server.js')"` for the teardown; `curl -si` and `node server.js` are identical.
+Swap `node`/`'server.js'` for `python`/`'-B','app.py'` to run the same check against the port. Neither program reads the request, so there is no route to exercise beyond the greeting itself and no request body, query string or header value that changes the answer. **On Linux or macOS** the equivalents are `ss -ltn 'sport = :3000'` for the probe, `node server.js > "$log" 2>&1 &` (or `python3 -B app.py > "$log" 2>&1 &`) followed by `until grep -q 'Server running at' "$log"; do sleep 0.1; done`, and `kill "$(pgrep -f 'node server.js')"` for teardown; `curl -si` is identical.
 
 ## Troubleshooting
 
-- **`EADDRINUSE` on start, exit 1** — another process holds port 3000. The server has no `'error'` listener, so the conflict surfaces as an unhandled event with a stack trace. Find the owner and wait, or stop the instance you started; do not stop a process that is not yours.
-- **The readiness line never appears** — check stderr first: a bind failure prints there and the process exits `1`. If stdout is empty and the process is alive, the bind has not completed; keep polling rather than assuming failure.
+- **`EADDRINUSE` on start of the Node server, exit 1** — another process holds port 3000. The server has no `'error'` listener, so the conflict surfaces as an unhandled event with a stack trace. Find the owning pid and wait, or stop the instance you started; do not stop a process that is not yours.
+- **The Flask port starts even though something holds 3000** — expected on Windows: the framework sets `allow_reuse_address`, so a second instance shares the port instead of failing. Start one instance per host.
+- **The readiness line never appears** — check stderr first. For the Node server a bind failure prints there and the process exits `1`; for the port a Python traceback (usually a missing Flask) appears there. If stderr is empty and the process is alive, the bind has not completed; keep polling.
+- **A request succeeds only sometimes right after start** — the port prints its startup line before the bind, so gate on a served `200`, not on the line.
+- **`ModuleNotFoundError: No module named 'flask'`** — the interpreter has no Flask. Install `Flask==3.1.3` (which brings `Werkzeug==3.1.9`) or run on a host that has it; the repository declares no dependency file.
 - **`npm test` fails** — expected. The script is the npm-init placeholder and always exits `1`; it asserts nothing.
-- **`node --test` reports zero tests but exits `0`** — expected. Nothing in the tree matches the runner's discovery patterns.
+- **`node --test` reports zero tests but exits `0`** — expected. Nothing in the tree matches the runner's discovery patterns; the same is true of the Python program, which has no test module.
 - **`node .` or `require('.')` throws `MODULE_NOT_FOUND`** — expected. `package.json:5` names `index.js`, which does not exist; start with `node server.js`.
 - **`node -e "…"` fails with `SyntaxError: missing ) after argument list`** — PowerShell 5.1 strips the inner double quotes. Write the script to a `.js` file and run that file.
+- **A `__pycache__` directory appears in the checkout** — `python` ran without `-B`; delete it and use `python -B`.
 - **Port 3000 stays bound after a run** — the previous instance is still alive. Confirm with the probe above, stop the instance you started, and check that `git status` is clean before leaving the checkout.
 
 # 10. Appendices
@@ -348,72 +432,86 @@ The server answers every method and every path identically — it never reads th
 
 | Command | Purpose | Expected result |
 |---|---|---|
-| `node --version` | Confirm the runtime | `v22.24.0` |
+| `node --version` | Confirm the Node runtime | `v22.24.0` |
 | `npm --version` | Confirm the package manager | `10.9.9` |
-| `npm ls --all` | Confirm the dependency tree | `hello_world@1.0.0` with `(empty)`, exit `0` |
+| `npm ls --all` | Confirm the Node dependency tree | `hello_world@1.0.0` with `(empty)`, exit `0` |
 | `npm run` | List declared scripts | one script: `test` = `echo "Error: no test specified" && exit 1` |
-| `node --check server.js` | Syntax gate | exit `0`, no output |
-| `node server.js` | Start the server | prints `Server running at http://127.0.0.1:3000/` |
+| `npm audit --audit-level=low` | Advisory check | `found 0 vulnerabilities`, exit `0` |
+| `node --check server.js` | Node static gate | exit `0`, no output |
+| `node server.js` | Start the Node server | prints `Server running at http://127.0.0.1:3000/` |
+| `python --version` | Confirm the Python runtime | `Python 3.13.13` |
+| `python -B -W error -c "import app"` | Python static gate | exit `0`, no warnings |
+| `python -B app.py` | Start the Flask port | prints `Server running at http://127.0.0.1:3000/` once |
 | `Get-NetTCPConnection -LocalPort 3000 -State Listen` | Probe the port | no output when free; the owning pid when bound |
-| `npm start` | Start via npm's implicit default | runs `node server.js`; no `start` script is declared in the manifest |
-| `curl.exe -si http://127.0.0.1:3000/` | Response check | `200` / `text/plain` / `Content-Length: 14` / `Hello, World!` |
-| `npm test` | Declared test command | exit `1`, `Error: no test specified` |
-| `node --test` | Runtime test discovery | exit `0`, `1..0`, `# tests 0` |
-| `node .` | Manifest entry point | exit `1`, `Cannot find module '<root>\index.js'` |
+| `curl.exe -si http://127.0.0.1:3000/` | Response check | `200` / `Content-Length: 14` / `Hello, World!` (`text/plain` from the Node server, `text/html; charset=utf-8` from the port) |
+| `curl.exe -sS -X POST -o NUL -w "%{http_code} %{size_download}" http://127.0.0.1:3000/probe` | Method check | `200 14` |
+| `npm test` | Declared Node test command | exit `1`, `Error: no test specified` |
+| `node --test` | Node test discovery | exit `0`, `1..0`, `# tests 0` |
+| `node .` | Manifest entry point | fails with `MODULE_NOT_FOUND` for the absent `index.js` |
 
 ## Appendix B — Port Reference
 
-| Port | Binding | Protocol | Notes |
-|---|---|---|---|
-| 3000 | literal `127.0.0.1`, hard-coded at `server.js:3-4` | HTTP/1.1, plain text | No configuration, no fallback, no `reusePort`. One instance per host; a second bind exits `1`. Probe before binding and release before the run ends |
+| Port | Program | Binding | Protocol | Notes |
+|---|---|---|---|---|
+| 3000 | `server.js` | literal `127.0.0.1`, hard-coded at `server.js:3-4` | HTTP/1.1, plain text | No configuration, no fallback. One instance per host; a second bind exits `1` with an unhandled `EADDRINUSE` |
+| 3000 | `app.py` | literal `127.0.0.1`, at `app.py:24` | HTTP/1.1, plain text | No configuration read; on Windows a second instance shares the port instead of failing. Responses carry `Connection: close` |
+
+Both programs use the same port, so they are mutually exclusive on one host. Probe before binding and release before the run ends.
 
 ## Appendix C — Key File Locations
 
 | Path | Role |
 |---|---|
-| `server.js` | The entire application: 14 lines, one handler, one listener |
-| `package.json` | Manifest: name, version, `main` (absent `index.js`), one placeholder script, no dependency or `engines` block |
+| `server.js` | The Node program: 14 lines, one inline handler, one listener, no router or error listener |
+| `app.py` | The Flask port: 24 lines, a custom `path` converter, two route registrations over one compact nine-method list, one view, the startup print and `app.run` |
+| `QA_REPORT.md` | The delivered record: 39 lines, three areas, one value table; describes the Node server only |
+| `package.json` | Node manifest: name, version, `main` naming an absent `index.js`, one placeholder script, no dependency or `engines` block |
 | `package-lock.json` | Lockfile, `lockfileVersion` 3, root entry only, zero resolved packages |
-| `QA_REPORT.md` | The delivered record: 39 lines, three areas, one value table |
 | `.blitzyignore.txt`, `test.blitzyignore.txt`, `test1.blitzyignore.txt` | Zero-byte ignore lists; the two `test`-named files are not test artifacts |
-| `blitzy/documentation/` | The technical specification and the project status document that accompany the branch |
+| `blitzy/documentation/` | The specification and status documents that accompany the branch |
 
 ## Appendix D — Technology Versions
 
 | Component | Version | Source of the value |
 |---|---|---|
-| Node.js | `v22.24.0` | `node --version` |
+| Node.js | `v22.24.0` | `node --version`; recorded in `QA_REPORT.md:3` |
 | npm | `10.9.9` | `npm --version` |
+| Python | `3.13.13` | `python --version` |
+| Flask | `3.1.3` | installed distribution metadata; sent as part of the `Server` header |
+| Werkzeug | `3.1.9` | installed distribution metadata; sent as part of the `Server` header |
 | curl | `8.21.0` | `curl.exe --version` |
-| Runtime HTTP module | built-in `http`, no version of its own | `server.js:1` |
+| Node HTTP module | built-in `http`, no version of its own | `server.js:1` |
 | Third-party packages | none declared, none resolved | `package.json`, `package-lock.json`, `npm ls --all` |
-| Module format | CommonJS, no build or transpile step | `server.js:1` |
 
 ## Appendix E — Environment Variable Reference
 
-None. `server.js` reads no `process.env` value, the manifest declares no `config` block, and no `.env` file exists in the tree. The bind address and port are literals at `server.js:3-4`, so no environment variable can change them. No secret, token or credential participates in any part of the application or of the checks that verify it.
+None is read by either program. `server.js` takes its bind address and port from literals at `server.js:3-4`; `app.py` passes them to `app.run` as literals at `app.py:24`, and a run with `PORT` and `FLASK_RUN_PORT` set to another value still bound `127.0.0.1:3000` with nothing listening on the alternative. Two framework variables can still change observable behaviour without the code reading them: `FLASK_DEBUG` (or `app.debug`) enables the reloader and debugger and prints the startup line twice, and `FLASK_APP` selects the import target when the framework's own CLI is used instead of `python app.py`. No secret, token or credential participates in either program or in any check.
 
 ## Appendix F — Developer Tools Guide
 
-| Tool | Present on this host? | Use |
+| Tool | Present? | Use |
 |---|---|---|
-| `node`, `npm` | yes | start, syntax check, runner discovery, script listing |
-| `curl.exe` | yes | response and header capture |
+| `node`, `npm` | yes | start, syntax check, runner discovery, script listing, audit |
+| `python`, `pip` | yes | start the port, import gate, installed-version queries |
+| `curl.exe` | yes | response, header and body capture; method sweeps |
 | `Get-NetTCPConnection` | yes | port probe, listener and owning-pid check |
-| Node `net` socket script | yes | sending a malformed request head |
+| Node `net` socket script | yes | sending a malformed request head, constructing an authority-form CONNECT |
 | `[System.IO.File]::ReadAllBytes` / hex formatting | yes | byte-level inspection of response bodies |
-| `git status`, `git diff` | yes | confirming the tree is unmodified after a run |
-| Linter, formatter, type checker | no | `node --check` is the only static gate |
+| `git status`, `git diff`, `git rev-parse` | yes | confirming the tree is unmodified after a run |
+| Linter, formatter, type checker | no | `node --check` and the Python import are the only static gates |
 | Markdown renderer | no | verify the document by line and byte counts instead |
+| Coverage tool | no | no coverage figure exists for either program |
 
 ## Appendix G — Glossary
 
 | Term | Meaning here |
 |---|---|
-| Readiness line | The stdout line `Server running at http://127.0.0.1:3000/`, printed from the `listen` callback only after the socket binds |
+| Readiness line | The stdout line `Server running at http://127.0.0.1:3000/`; for the Node server it is printed after the socket binds, for the port immediately before `app.run`, so a served `200` is the reliable readiness signal |
 | npm-init placeholder | The script npm writes into a fresh manifest: `echo "Error: no test specified" && exit 1` |
-| Path independence | The property that any request path returns the same status, headers and body, because the handler never reads the request |
-| `EADDRINUSE` | The error a second bind raises when the port is already held; unhandled here, so the process exits `1` |
+| Path independence | The property that any request path returns the same status, headers and body, because neither handler reads the request |
+| Path converter | The routing component that turns a URL segment into a view argument; `app.py` replaces the built-in one because its pattern cannot match a newline |
+| `EADDRINUSE` | The error a second bind raises when the port is already held; unhandled in `server.js`, so the process exits `1` |
 | Unhandled `'error'` event | A server-level error with no listener, which the runtime turns into a thrown exception and a non-zero exit |
-| `clientError` | The server event emitted for a request the HTTP parser rejects; with no listener, the runtime sends a bare `400 Bad Request` and closes the connection |
-| Unmeasured coverage | No coverage figure exists because nothing was ever instrumented over `server.js` and no coverage tool is installed |
+| `clientError` | The server event emitted for a request the Node HTTP parser rejects; with no listener, the runtime sends a bare `400 Bad Request` and closes the connection |
+| Accepted framework default | Behaviour the framework supplies that the port was not asked to reproduce, change or document — the media type, the access log, the development server, the port-sharing bind |
+| Unmeasured coverage | No coverage figure exists because nothing was ever instrumented over either program |
