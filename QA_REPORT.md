@@ -12,7 +12,7 @@ Scope: commit `8bb4eb6` on Node `v22.24.0` (`node --version`); the server was ru
 
 ## Response confirmation
 
-The startup line `Server running at http://127.0.0.1:3000/` was awaited as the readiness signal before any request [server.js:12-14], and the handler's three lines set the whole response contract [server.js:7-9].
+The startup line `Server running at http://127.0.0.1:3000/` was awaited as the readiness signal before any request [server.js:12-14], and the handler's three lines set the whole response contract [server.js:7-9]; the entry-point script is started directly because the manifest declares no `start` script [package.json:6-8] and its `main` names an `index.js` that does not exist [package.json:5].
 
 `curl.exe -si http://127.0.0.1:3000/` returned:
 
