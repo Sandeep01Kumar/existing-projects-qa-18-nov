@@ -1,6 +1,14 @@
 from flask import Flask
+from werkzeug.routing import PathConverter
 
 app = Flask(__name__, static_folder=None)
+
+
+class AnyPathConverter(PathConverter):
+    regex = r'[^/][\s\S]*?'
+
+
+app.url_map.converters['path'] = AnyPathConverter
 
 METHODS = ['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'CONNECT', 'OPTIONS', 'TRACE', 'PATCH']
 
