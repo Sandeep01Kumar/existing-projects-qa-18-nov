@@ -6,7 +6,7 @@ Scope: commit `8bb4eb6`; the server was run as `node server.js` on Node `v22.24.
 
 - `package.json` declares one script, the npm-init placeholder `echo "Error: no test specified" && exit 1` [package.json:7], and no `dependencies`, `devDependencies` or `engines` field.
 - No test file, test directory, runner configuration, assertion-library import or coverage tool: the only tracked names containing `test` are the zero-byte ignore lists `test.blitzyignore.txt` and `test1.blitzyignore.txt`.
-- `package-lock.json` holds only the root `""` entry and `npm ls --all` reports an empty tree, so nothing from a registry is resolved; `node:test` and `node:assert` ship with it, and `--experimental-test-coverage` needs no installed tool.
+- `package-lock.json` holds only the root `""` entry and `npm ls --all` reports an empty tree, so nothing from a registry is resolved; `node:test` and `node:assert` ship with the runtime, and `--experimental-test-coverage` needs no installed tool.
 - `npm test` prints `Error: no test specified` and exits `1`, so it cannot distinguish a regression from the placeholder.
 - `node --test` discovers zero tests (`1..0`, `# pass 0`, `# fail 0`) and exits `0`, so a green result is indistinguishable from an absent suite.
 - Coverage is unmeasured: nothing instrumented `server.js`, so no figure can be stated.
